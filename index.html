@@ -1,0 +1,1911 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>验厂报告线上化原型</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --nav: #122934;
+      --nav-strong: #0c1f28;
+      --top: #22384a;
+      --accent: #31beb2;
+      --accent-dark: #1aa79c;
+      --blue: #3478f6;
+      --amber: #f3b23c;
+      --rose: #f56b6b;
+      --text: #303846;
+      --muted: #7a8493;
+      --line: #e6ebf1;
+      --soft: #f6f8fb;
+      --panel: #ffffff;
+      --shadow: 0 18px 52px rgba(12, 31, 40, 0.22);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #101e27;
+      font-size: 14px;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 286px 1fr;
+      min-height: 100vh;
+      background: #edf2f7;
+    }
+
+    .sidebar {
+      color: #c5d1dc;
+      background: linear-gradient(180deg, #132d39 0%, #102530 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .brand {
+      height: 96px;
+      padding: 16px 28px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .brand-logo {
+      color: #ff8d2a;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .brand-logo span {
+      color: #32c5bd;
+    }
+
+    .brand-sub {
+      margin-top: 12px;
+      color: #dbe4ea;
+      font-size: 23px;
+      font-weight: 700;
+    }
+
+    .nav-group {
+      padding: 10px 0;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 54px;
+      padding: 0 26px;
+      color: #c9d3dc;
+      font-size: 16px;
+    }
+
+    .nav-item .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 2px solid currentColor;
+      opacity: 0.75;
+    }
+
+    .nav-item.active {
+      color: #ffffff;
+      background: var(--accent);
+      font-weight: 700;
+    }
+
+    .nav-item.muted {
+      opacity: 0.65;
+    }
+
+    .new {
+      margin-left: auto;
+      min-width: 48px;
+      height: 24px;
+      border-radius: 4px;
+      color: #ffffff;
+      background: #35d486;
+      text-align: center;
+      line-height: 24px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .main {
+      min-width: 0;
+      background: #122530;
+    }
+
+    .topbar {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px 0 30px;
+      background: var(--top);
+      color: #d2dbe4;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .module-nav {
+      display: flex;
+      gap: 46px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .security {
+      height: 34px;
+      min-width: 480px;
+      padding: 0 18px;
+      border: 1px solid rgba(49, 190, 178, 0.5);
+      border-radius: 8px;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      opacity: 0.9;
+    }
+
+    .subbar {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      color: #aeb9c5;
+      background: #132b36;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+    }
+
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #eef4f8;
+      font-size: 16px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff9a3d, #7d5cff 60%, #31beb2);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .workspace {
+      padding: 12px 12px 18px;
+    }
+
+    .page-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+
+    .page-tab {
+      min-width: 48px;
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 7px;
+      color: #bdc9d2;
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-tab.active {
+      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .list-panel {
+      overflow: hidden;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #dbe2eb;
+    }
+
+    .filters {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 130px 260px 130px 260px 92px 260px 150px 260px auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .field,
+    .date-range {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      border: 1px solid #dde4ed;
+      border-radius: 5px;
+      color: #9aa5b1;
+      background: #ffffff;
+      white-space: nowrap;
+    }
+
+    .field strong {
+      color: #5f6874;
+      font-weight: 600;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      height: 38px;
+      min-width: 70px;
+      padding: 0 16px;
+      border: 1px solid #d7dee8;
+      border-radius: 5px;
+      color: #5a6572;
+      background: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn.primary {
+      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn.primary:hover,
+    .submit-link:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .btn.ghost {
+      background: #f7f9fc;
+    }
+
+    .standard {
+      padding: 2px 14px 16px;
+      color: #b3bac3;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .status-tabs {
+      display: flex;
+      background: #f4f6f9;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .status-tab {
+      height: 48px;
+      min-width: 128px;
+      padding: 0 20px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      color: #666f7c;
+      background: transparent;
+      font-size: 16px;
+    }
+
+    .status-tab.active {
+      color: var(--accent);
+      background: #ffffff;
+      border-top: 2px solid var(--accent);
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: calc(100vh - 338px);
+    }
+
+    .audit-table {
+      width: 100%;
+      min-width: 1500px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .audit-table th,
+    .audit-table td {
+      border-right: 1px solid #edf1f5;
+      border-bottom: 1px solid #edf1f5;
+      padding: 16px 12px;
+      text-align: center;
+      vertical-align: middle;
+      background: #ffffff;
+    }
+
+    .audit-table th {
+      height: 56px;
+      color: #7c8794;
+      font-weight: 700;
+      background: #ffffff;
+    }
+
+    .audit-table tr:nth-child(even) td {
+      background: #f7f9fc;
+    }
+
+    .supplier-id {
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .supplier-name {
+      margin-top: 8px;
+      color: var(--accent-dark);
+      font-size: 13px;
+    }
+
+    .tag {
+      display: inline-flex;
+      height: 22px;
+      align-items: center;
+      padding: 0 8px;
+      border-radius: 4px;
+      color: #9aa1aa;
+      background: #eef0f3;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .op-list {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .op {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: #2e8bf0;
+      font-weight: 700;
+    }
+
+    .op.reject {
+      color: #ff6262;
+    }
+
+    .op.warn {
+      color: #e19a25;
+    }
+
+    .op.submit-link {
+      color: var(--accent-dark);
+    }
+
+    .pagination {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+      padding: 0 20px;
+      color: #6d7783;
+      background: #ffffff;
+    }
+
+    .page-size,
+    .page-num {
+      height: 34px;
+      min-width: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #dbe2eb;
+      border-radius: 5px;
+      background: #ffffff;
+    }
+
+    .page-current {
+      width: 36px;
+      height: 34px;
+      border-radius: 5px;
+      color: #ffffff;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      background: rgba(4, 12, 18, 0.58);
+      z-index: 20;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(1480px, calc(100vw - 56px));
+      max-height: min(920px, calc(100vh - 56px));
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .modal-title-wrap {
+      min-width: 0;
+    }
+
+    .modal-title {
+      margin: 0;
+      color: #27313d;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .modal-meta {
+      display: flex;
+      gap: 12px;
+      margin-top: 6px;
+      color: #8893a1;
+      font-size: 13px;
+    }
+
+    .close {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #9aa5b1;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .close:hover {
+      color: #27313d;
+      background: #f2f5f8;
+    }
+
+    .report-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      padding: 12px 24px;
+      background: #f6f8fb;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .report-tab {
+      height: 46px;
+      border: 1px solid #e2e7ee;
+      border-left: 0;
+      color: #596675;
+      background: #eef1f5;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .report-tab:first-child {
+      border-left: 1px solid #e2e7ee;
+      border-radius: 6px 0 0 6px;
+    }
+
+    .report-tab:last-child {
+      border-radius: 0 6px 6px 0;
+    }
+
+    .report-tab.active {
+      color: #25313d;
+      background: #ffffff;
+      border-color: #d9e1ea;
+      box-shadow: inset 0 3px 0 var(--accent);
+    }
+
+    .modal-body {
+      overflow: auto;
+      background: #ffffff;
+    }
+
+    .panel {
+      display: none;
+      padding: 22px 24px 28px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      color: #26313d;
+    }
+
+    .section-sub {
+      color: #7c8794;
+      font-size: 13px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      column-gap: 42px;
+      row-gap: 18px;
+      align-items: start;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      min-height: 42px;
+    }
+
+    .form-row.full {
+      grid-column: 1 / -1;
+      grid-template-columns: 112px minmax(0, 1fr);
+    }
+
+    .label {
+      text-align: right;
+      color: #4e5968;
+      font-weight: 700;
+    }
+
+    .required::after {
+      content: "*";
+      color: #f05a5a;
+      margin-left: 2px;
+    }
+
+    .control,
+    .textarea,
+    .select-like {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #d8dee7;
+      border-radius: 6px;
+      color: #2f3946;
+      background: #ffffff;
+      outline: none;
+    }
+
+    .control,
+    .select-like {
+      height: 40px;
+      padding: 0 12px;
+    }
+
+    .textarea {
+      min-height: 86px;
+      resize: vertical;
+      padding: 10px 12px;
+      line-height: 1.6;
+    }
+
+    .readonly {
+      color: #2d3745;
+      font-weight: 700;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+    }
+
+    .choice-box {
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-choice {
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      border: 1px solid #dce3ec;
+      border-radius: 5px;
+      background: #ffffff;
+      color: #4d5968;
+    }
+
+    .pill-choice input {
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    .cert-extra {
+      position: relative;
+      min-width: 320px;
+    }
+
+    .cert-extra[hidden] {
+      display: none;
+    }
+
+    .cert-select-button {
+      width: 100%;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid #d8dee7;
+      border-radius: 6px;
+      color: #2f3946;
+      background: #ffffff;
+      padding: 0 12px;
+      text-align: left;
+    }
+
+    .cert-summary {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cert-arrow {
+      color: #7d8794;
+      font-size: 12px;
+    }
+
+    .cert-menu {
+      position: absolute;
+      left: 0;
+      bottom: 44px;
+      z-index: 8;
+      width: min(520px, calc(100vw - 120px));
+      display: none;
+      grid-template-columns: repeat(2, minmax(180px, 1fr));
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid #d8dee7;
+      border-radius: 6px;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(30, 45, 60, 0.14);
+    }
+
+    .cert-extra.open .cert-menu {
+      display: grid;
+    }
+
+    .cert-other {
+      grid-column: 1 / -1;
+    }
+
+    .score-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      overflow: auto;
+      padding-bottom: 2px;
+    }
+
+    .category-tab {
+      height: 34px;
+      padding: 0 12px;
+      border: 1px solid #dbe2eb;
+      border-radius: 17px;
+      color: #5f6a78;
+      background: #ffffff;
+      white-space: nowrap;
+    }
+
+    .category-tab.active {
+      color: #ffffff;
+      background: #304b61;
+      border-color: #304b61;
+    }
+
+    .score-card {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 14px;
+      align-items: center;
+      padding: 8px 12px;
+      border: 1px solid #dbe7f4;
+      border-radius: 6px;
+      background: #f5f9ff;
+      color: #486079;
+      white-space: nowrap;
+    }
+
+    .score-card strong {
+      color: #1e3550;
+      font-size: 18px;
+    }
+
+    .check-table-wrap {
+      overflow: auto;
+      border: 1px solid #d6dde7;
+      border-radius: 6px;
+      max-height: 560px;
+    }
+
+    .check-table {
+      width: 100%;
+      min-width: 1180px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    .check-table th,
+    .check-table td {
+      border: 1px solid #e1e6ed;
+      padding: 10px 12px;
+      text-align: center;
+      vertical-align: middle;
+      background: #ffffff;
+    }
+
+    .check-table th {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      color: #303846;
+      background: #b8bdc2;
+      font-weight: 800;
+    }
+
+    .check-table thead tr:first-child th {
+      top: 0;
+      height: 48px;
+    }
+
+    .check-table thead tr:nth-child(2) th {
+      top: 48px;
+      height: 48px;
+      z-index: 3;
+    }
+
+    .check-table .project-cell {
+      color: #3f4a57;
+      background: #c4c9ce;
+      font-weight: 800;
+      width: 150px;
+    }
+
+    .check-table .content-cell {
+      text-align: left;
+      color: #2f3a47;
+      line-height: 1.55;
+    }
+
+    .score-select {
+      width: 136px;
+      height: 36px;
+      border: 1px solid #d6dde7;
+      border-radius: 7px;
+      color: #2f3946;
+      background: #ffffff;
+      padding: 0 10px;
+    }
+
+    .remark-input {
+      width: 100%;
+      height: 50px;
+      border: 1px solid #d6dde7;
+      border-radius: 7px;
+      padding: 8px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .rule-box {
+      border: 2px solid #6aa0ff;
+      background: #eaf2ff;
+      border-radius: 8px;
+      padding: 14px 18px;
+      color: #2e3c4c;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 1px solid #e0e5ec;
+    }
+
+    .result-table th,
+    .result-table td {
+      border: 1px solid #e0e5ec;
+      padding: 14px;
+      text-align: left;
+      vertical-align: middle;
+      height: 58px;
+    }
+
+    .result-table th {
+      color: #334050;
+      background: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .result-table td strong {
+      color: #1f2937;
+      font-size: 17px;
+    }
+
+    .judgement {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 140px;
+      height: 34px;
+      border-radius: 17px;
+      color: #ffffff;
+      background: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    .judgement.warn {
+      background: var(--amber);
+    }
+
+    .judgement.fail {
+      background: var(--rose);
+    }
+
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .photo-card {
+      border: 1px solid #dde4ed;
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .photo-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      padding: 0 14px;
+      border-bottom: 1px solid #edf1f5;
+      background: #f7f9fc;
+      font-weight: 800;
+    }
+
+    .upload-btn {
+      height: 30px;
+      min-width: 82px;
+      border: 1px solid var(--accent);
+      border-radius: 5px;
+      color: var(--accent-dark);
+      background: #ffffff;
+      font-weight: 700;
+    }
+
+    .photo-body {
+      min-height: 158px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .photo-empty,
+    .thumb {
+      aspect-ratio: 1 / 1;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f3f6fa;
+    }
+
+    .photo-empty {
+      grid-column: 1 / -1;
+      aspect-ratio: auto;
+      min-height: 132px;
+      display: grid;
+      place-items: center;
+      border: 1px dashed #c8d2de;
+      color: #8a95a4;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-foot {
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 24px;
+      border-top: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    .foot-left {
+      color: #8793a1;
+    }
+
+    .foot-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 32px;
+      transform: translateX(-50%) translateY(20px);
+      min-width: 220px;
+      padding: 12px 18px;
+      color: #ffffff;
+      background: rgba(18, 41, 52, 0.94);
+      border-radius: 6px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 30;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden-file {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 220px 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .filter-actions {
+        justify-content: flex-start;
+      }
+
+      .form-grid,
+      .photos-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .security {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">STAR<span>MERX</span></div>
+        <div class="brand-sub">星商供应商中心</div>
+      </div>
+      <nav class="nav-group" aria-label="侧边导航">
+        <div class="nav-item"><span class="dot"></span>首页</div>
+        <div class="nav-item"><span class="dot"></span>质检管理</div>
+        <div class="nav-item"><span class="dot"></span>供应商管理 <span class="new">New</span></div>
+        <div class="nav-item"><span class="dot"></span>资料管理</div>
+        <div class="nav-item muted"><span class="dot"></span>供应商列表</div>
+        <div class="nav-item muted"><span class="dot"></span>地址簿</div>
+        <div class="nav-item muted"><span class="dot"></span>供应商统计列表</div>
+        <div class="nav-item muted"><span class="dot"></span>sku统计列表</div>
+        <div class="nav-item muted"><span class="dot"></span>泛精供应商升级审核</div>
+        <div class="nav-item muted"><span class="dot"></span>第三方付款方式审核</div>
+        <div class="nav-item active"><span class="dot"></span>品牌验厂管理</div>
+        <div class="nav-item muted"><span class="dot"></span>样品质检</div>
+        <div class="nav-item muted"><span class="dot"></span>产前样管理</div>
+        <div class="nav-item muted"><span class="dot"></span>核价管理</div>
+        <div class="nav-item muted"><span class="dot"></span>大货质检报表</div>
+        <div class="nav-item muted"><span class="dot"></span>客诉管理</div>
+        <div class="nav-item muted"><span class="dot"></span>客诉报表/看板</div>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="module-nav">
+          <span>仓储中心</span>
+          <span>采购中心</span>
+          <span>物流中心</span>
+          <span>备货中心</span>
+        </div>
+        <div class="security">系统所有数据为星商所有，任何泄漏公司数据行为均视为违规</div>
+      </header>
+      <div class="subbar">
+        <div class="breadcrumbs">首页 <span>›</span> 资料管理 <span>›</span> 品牌验厂管理</div>
+        <div class="user"><span>郑怀浩</span><span class="avatar" aria-hidden="true"></span></div>
+      </div>
+
+      <section class="workspace">
+        <div class="page-tabs">
+          <div class="page-tab">首页</div>
+          <div class="page-tab active">品牌验厂管理</div>
+        </div>
+        <div class="list-panel">
+          <div class="filters">
+            <div class="field"><strong>供应商ID</strong></div>
+            <div class="field">请输入</div>
+            <div class="field"><strong>申请人</strong></div>
+            <div class="field">请选择</div>
+            <div class="field"><strong>项目类型</strong></div>
+            <div class="field">请选择</div>
+            <div class="field"><strong>验厂申请时间</strong></div>
+            <div class="date-range">开始日期 <span>至</span> 结束日期</div>
+            <div class="filter-actions">
+              <button class="btn">重新分配</button>
+              <button class="btn primary">导出</button>
+              <button class="btn primary">查询</button>
+              <button class="btn">重置</button>
+            </div>
+          </div>
+          <div class="standard">供应商验厂审核标准：品牌七部 ≥ 75分，视为通过；其他品部 ≥ 60分，视为通过。</div>
+          <div class="status-tabs" role="tablist" aria-label="状态筛选">
+            <button class="status-tab">待协议确认(1)</button>
+            <button class="status-tab">待处理(23)</button>
+            <button class="status-tab active">待验厂(22)</button>
+            <button class="status-tab">待审核(0)</button>
+            <button class="status-tab">通过(2632)</button>
+            <button class="status-tab">不通过(733)</button>
+            <button class="status-tab">驳回(655)</button>
+            <button class="status-tab">全部(4237)</button>
+          </div>
+          <div class="table-wrap">
+            <table class="audit-table" aria-label="品牌验厂列表">
+              <thead>
+                <tr>
+                  <th style="width:58px;"><input type="checkbox" aria-label="全选"></th>
+                  <th style="width:220px;">供应商</th>
+                  <th style="width:220px;">项目</th>
+                  <th style="width:120px;">申请人</th>
+                  <th style="width:220px;">验厂申请时间</th>
+                  <th style="width:220px;">期望验厂时间</th>
+                  <th style="width:220px;">确认验厂时间</th>
+                  <th style="width:120px;">验厂人员</th>
+                  <th style="width:120px;">备注</th>
+                  <th style="width:180px;">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="checkbox" aria-label="选择供应商"></td>
+                  <td><div class="supplier-id">SUP26052273878</div><div class="supplier-name">宁波市乐*****有限公司</div></td>
+                  <td><span class="tag">默认值/未设置</span><br>B20260309BNFD<br>圣诞球-SY</td>
+                  <td>罗博<br>星秀二部</td>
+                  <td>2026-06-26</td>
+                  <td>2026-06-30</td>
+                  <td>2026-07-01</td>
+                  <td>邵志鹏</td>
+                  <td><button class="op">添加备注</button></td>
+                  <td><div class="op-list"><button class="op reject">驳回</button><button class="op submit-link js-open-report">提交</button><button class="op warn">备注</button><button class="op">日志</button></div></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" aria-label="选择供应商"></td>
+                  <td><div class="supplier-id">SUP26062374328</div><div class="supplier-name">余姚市威*****有限责任公司</div></td>
+                  <td><span class="tag">默认值/未设置</span><br>B202606054VH9<br>皮卡车纹盘</td>
+                  <td>郑丁文<br>星力三部</td>
+                  <td>2026-06-26</td>
+                  <td>2026-06-26</td>
+                  <td>2026-07-01</td>
+                  <td>邵志鹏</td>
+                  <td><button class="op">添加备注</button></td>
+                  <td><div class="op-list"><button class="op reject">驳回</button><button class="op submit-link js-open-report">提交</button><button class="op warn">备注</button><button class="op">日志</button></div></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" aria-label="选择供应商"></td>
+                  <td><div class="supplier-id">SUP26062274310</div><div class="supplier-name">云和野****有限公司</div></td>
+                  <td><span class="tag">默认值/未设置</span><br>B20260622EGAU<br>旋转书桌</td>
+                  <td>吴美珊<br>产品开发一部</td>
+                  <td>2026-06-26</td>
+                  <td>2026-06-30</td>
+                  <td>2026-07-07</td>
+                  <td>吕孟男</td>
+                  <td><button class="op">添加备注</button></td>
+                  <td><div class="op-list"><button class="op reject">驳回</button><button class="op submit-link js-open-report">提交</button><button class="op warn">备注</button><button class="op">日志</button></div></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" aria-label="选择供应商"></td>
+                  <td><div class="supplier-id">SUP26042073451</div><div class="supplier-name">东莞市温*****有限公司</div></td>
+                  <td><span class="tag">默认值/未设置</span><br>B20260417VOQJ<br>毛巾加热器-WX</td>
+                  <td>高静<br>星乐开发二部</td>
+                  <td>2026-06-25</td>
+                  <td>2026-06-26</td>
+                  <td>2026-06-29</td>
+                  <td>邵志鹏</td>
+                  <td><button class="op">添加备注</button></td>
+                  <td><div class="op-list"><button class="op reject">驳回</button><button class="op submit-link js-open-report">提交</button><button class="op warn">备注</button><button class="op">日志</button></div></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" aria-label="选择供应商"></td>
+                  <td><div class="supplier-id">SUP26061274232</div><div class="supplier-name">厦门富******有限公司</div></td>
+                  <td><span class="tag">默认值/未设置</span><br>B20231018DJOQ<br>压力式咖啡机</td>
+                  <td>房铁军<br>星科产品部</td>
+                  <td>2026-06-24</td>
+                  <td>2026-07-02</td>
+                  <td>2026-07-02</td>
+                  <td>温波</td>
+                  <td><button class="op">添加备注</button></td>
+                  <td><div class="op-list"><button class="op reject">驳回</button><button class="op submit-link js-open-report">提交</button><button class="op warn">备注</button><button class="op">日志</button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span>共 22 条</span>
+            <span class="page-size">50条/页</span>
+            <span class="page-current">1</span>
+            <span>前往</span>
+            <span class="page-num">1</span>
+            <span>页</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="reportModal" aria-hidden="true">
+    <article class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <header class="modal-head">
+        <div class="modal-title-wrap">
+          <h1 class="modal-title" id="reportTitle">提交验厂报告</h1>
+          <div class="modal-meta"><span>供应商：宁波市乐*****有限公司</span><span>项目：B20260309BNFD 圣诞球-SY</span><span>状态：待验厂</span></div>
+        </div>
+        <button class="close js-close-report" aria-label="关闭">×</button>
+      </header>
+
+      <nav class="report-tabs" aria-label="验厂报告模块">
+        <button class="report-tab active" data-panel="basic">基础信息</button>
+        <button class="report-tab" data-panel="checks">验厂检查项</button>
+        <button class="report-tab" data-panel="result">验厂结论</button>
+        <button class="report-tab" data-panel="photos">照片</button>
+      </nav>
+
+      <div class="modal-body">
+        <section class="panel active" id="panel-basic">
+          <div class="section-head">
+            <h2 class="section-title">基础信息</h2>
+            <span class="section-sub">供应商、验厂方式、认证与生产能力信息</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label class="label">验厂人员：</label>
+              <div class="readonly">何鹏程</div>
+            </div>
+            <div class="form-row">
+              <label class="label required">验厂方式：</label>
+              <select class="control">
+                <option>实地验厂</option>
+                <option>视频验厂</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="label required">验厂时间：</label>
+              <input class="control" type="date" value="2026-07-01">
+            </div>
+            <div class="form-row">
+              <label class="label required">供应商名称：</label>
+              <input class="control" value="宁波市乐*****有限公司">
+            </div>
+            <div class="form-row">
+              <label class="label required">公司地址：</label>
+              <input class="control" value="浙江省宁波市海曙区样例工业园">
+            </div>
+            <div class="form-row">
+              <label class="label">成立日期：</label>
+              <input class="control" type="date" value="2016-08-18">
+            </div>
+            <div class="form-row">
+              <label class="label required">生产产品：</label>
+              <input class="control" value="节庆装饰品、塑料配件">
+            </div>
+            <div class="form-row">
+              <label class="label">法人代表：</label>
+              <input class="control" value="林海明">
+            </div>
+            <div class="form-row">
+              <label class="label required">产品品线：</label>
+              <select class="control">
+                <option>节庆装饰</option>
+                <option>家居日用</option>
+                <option>厨房电器</option>
+                <option>玩具用品</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="label required">计划供货产品：</label>
+              <input class="control" value="圣诞球、挂饰、礼品包装件">
+            </div>
+            <div class="form-row">
+              <label class="label">员工总数：</label>
+              <input class="control" type="number" value="186">
+            </div>
+            <div class="form-row">
+              <label class="label">品质人数：</label>
+              <input class="control" type="number" value="18">
+            </div>
+            <div class="form-row">
+              <label class="label">开发人数：</label>
+              <input class="control" type="number" value="12">
+            </div>
+            <div class="form-row">
+              <label class="label">生产能力：</label>
+              <input class="control" value="月产 80 万件">
+            </div>
+            <div class="form-row full">
+              <label class="label">主要客户：</label>
+              <textarea class="textarea">欧美大型商超客户、跨境电商客户、节庆用品品牌客户</textarea>
+            </div>
+            <div class="form-row full">
+              <label class="label">体系认证：</label>
+              <div class="choice-box">
+                <label class="pill-choice"><input type="radio" name="system-cert" value="yes" aria-label="体系认证-有"> 有</label>
+                <label class="pill-choice"><input type="radio" name="system-cert" value="no" aria-label="体系认证-无" checked> 无</label>
+                <div class="cert-extra" data-cert-options="system" hidden>
+                  <button class="cert-select-button" type="button" data-cert-trigger="system">
+                    <span class="cert-summary" data-cert-summary="system">请选择体系认证</span>
+                    <span class="cert-arrow">▼</span>
+                  </button>
+                  <div class="cert-menu">
+                    <label class="pill-choice"><input type="checkbox" checked> ISO9001质量管理体系</label>
+                    <label class="pill-choice"><input type="checkbox"> ISO14001环境管理体系</label>
+                    <label class="pill-choice"><input type="checkbox"> ISO45001职业健康安全</label>
+                    <label class="pill-choice"><input type="checkbox"> SA8000社会责任标准</label>
+                    <label class="pill-choice"><input type="checkbox"> ICTI玩具行业</label>
+                    <input class="control cert-other" placeholder="其它认证">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-row full">
+              <label class="label">产品认证：</label>
+              <div class="choice-box">
+                <label class="pill-choice"><input type="radio" name="product-cert" value="yes" aria-label="产品认证-有"> 有</label>
+                <label class="pill-choice"><input type="radio" name="product-cert" value="no" aria-label="产品认证-无" checked> 无</label>
+                <div class="cert-extra" data-cert-options="product" hidden>
+                  <button class="cert-select-button" type="button" data-cert-trigger="product">
+                    <span class="cert-summary" data-cert-summary="product">请选择产品认证</span>
+                    <span class="cert-arrow">▼</span>
+                  </button>
+                  <div class="cert-menu">
+                    <label class="pill-choice"><input type="checkbox" checked> CE</label>
+                    <label class="pill-choice"><input type="checkbox"> UL</label>
+                    <label class="pill-choice"><input type="checkbox"> ETL</label>
+                    <label class="pill-choice"><input type="checkbox"> FCC</label>
+                    <label class="pill-choice"><input type="checkbox"> FDA</label>
+                    <label class="pill-choice"><input type="checkbox" checked> ROHS</label>
+                    <label class="pill-choice"><input type="checkbox"> CPC</label>
+                    <input class="control cert-other" placeholder="其它认证">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-checks">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">验厂检查项</h2>
+              <div class="section-sub">按预设检查内容选择得分，系统同步计算验厂结论</div>
+            </div>
+          </div>
+          <div class="score-toolbar">
+            <div class="category-tabs" id="categoryTabs"></div>
+            <div class="score-card">
+              <span>当前实际得分 <strong id="toolbarScore">0</strong></span>
+              <span>达成率 <strong id="toolbarRate">0%</strong></span>
+              <span>判定 <strong id="toolbarJudge">不合格</strong></span>
+            </div>
+          </div>
+          <div class="check-table-wrap">
+            <table class="check-table" aria-label="验厂检查评分表">
+              <thead>
+                <tr>
+                  <th rowspan="2" style="width:150px;">项目</th>
+                  <th rowspan="2" style="width:410px;">检查内容</th>
+                  <th colspan="3">评分</th>
+                  <th rowspan="2" style="width:160px;">得分</th>
+                  <th rowspan="2" style="width:260px;">备注</th>
+                </tr>
+                <tr>
+                  <th style="width:110px;">不符</th>
+                  <th style="width:110px;">部分不符</th>
+                  <th style="width:110px;">符合</th>
+                </tr>
+              </thead>
+              <tbody id="checkRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-result">
+          <div class="section-head">
+            <h2 class="section-title">验厂结论</h2>
+            <span class="section-sub">根据检查项自动计算，验厂人员补充 SQE 意见与整改建议</span>
+          </div>
+          <div class="rule-box">
+            说明：实际得分 = 综合达成率 * 100<br>
+            75-100 分：合格，可以正常合作<br>
+            60-75 分：合格，但需要辅导提升<br>
+            60分以下：不合格
+          </div>
+          <table class="result-table" aria-label="验厂结论表">
+            <thead>
+              <tr>
+                <th style="width:22%;">项目</th>
+                <th>实际评分</th>
+                <th style="width:24%;">满分</th>
+                <th style="width:24%;">达成率%</th>
+              </tr>
+            </thead>
+            <tbody id="resultRows"></tbody>
+            <tbody>
+              <tr>
+                <td>实际得分</td>
+                <td colspan="3"><strong id="finalScore">0分（综合达成率*100）分</strong></td>
+              </tr>
+              <tr>
+                <td>总判定</td>
+                <td colspan="3"><span class="judgement fail" id="finalJudge">不合格</span></td>
+              </tr>
+              <tr>
+                <td>SQE意见</td>
+                <td colspan="3"><textarea class="textarea" placeholder="填写验厂意见、合作建议或整改要求"></textarea></td>
+              </tr>
+              <tr>
+                <td>不合格项说明</td>
+                <td colspan="3"><textarea class="textarea" placeholder="填写问题描述、涉及区域和责任部门"></textarea></td>
+              </tr>
+              <tr>
+                <td>整改建议</td>
+                <td colspan="3"><textarea class="textarea" placeholder="填写后续整改方向、期限和跟进要求"></textarea></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel" id="panel-photos">
+          <div class="section-head">
+            <h2 class="section-title">照片</h2>
+            <span class="section-sub">按验厂场景分类上传现场照片</span>
+          </div>
+          <div class="photos-grid" id="photoGrid"></div>
+        </section>
+      </div>
+
+      <footer class="modal-foot">
+        <div class="foot-left" id="saveState">当前为演示原型，数据仅在本页面临时展示</div>
+        <div class="foot-actions">
+          <button class="btn js-close-report">取消</button>
+          <button class="btn ghost" id="saveDraft">保存草稿</button>
+          <button class="btn primary" id="submitReport">提交</button>
+        </div>
+      </footer>
+    </article>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const categoryConfig = [
+      { name: "全部", full: 280 },
+      { name: "质保体系", full: 20 },
+      { name: "全过程品质控制", full: 92 },
+      { name: "采购和仓库管理", full: 38 },
+      { name: "生产过程控制", full: 44 },
+      { name: "工程/技术", full: 36 },
+      { name: "人员资质及培训", full: 12 },
+      { name: "其它", full: 36 }
+    ];
+
+    const checkItems = [
+      ["质保体系", "是否已建立 ISO9001 质量管理体系？", 0, 0, 2],
+      ["质保体系", "是否已通过第三方认证机构认可并获得有效认证证书？", 0, 0, 2],
+      ["质保体系", "有无编写质量手册 / 程序文件 / 作业指导书等相关文件？", 0, 2, 4],
+      ["质保体系", "是否制定质量方针、目标并向员工发布？", 0, 1, 2],
+      ["质保体系", "有无公司组织架构图？", 0, 0, 2],
+      ["质保体系", "有无各部门的组织架构图和岗位职责说明？", 0, 2, 4],
+      ["质保体系", "是否定期进行内部审核及管理评审？", 0, 2, 4],
+
+      ["全过程品质控制", "是否有独立的质量部门并能行使质量否决权？", 0, 2, 4],
+      ["全过程品质控制", "是否有质量部门组织架构图和岗位职责说明？", 0, 0, 2],
+      ["全过程品质控制", "质量人员配备是否足够？", 0, 1, 2],
+      ["全过程品质控制", "有无产品可靠性测试标准和作业指导书？", 0, 0, 2],
+      ["全过程品质控制", "样品或量产前的产品是否有进行测试，包括可靠性方面？", 0, 1, 2],
+      ["全过程品质控制", "是否定期进行型式试验并出具型式试验报告？", 0, 0, 2],
+      ["全过程品质控制", "是否已编制抽样计划、检验规范、作业流程等文件？", 0, 2, 4],
+      ["全过程品质控制", "IQC 是否按文件规定进行抽样检验？", 0, 1, 2],
+      ["全过程品质控制", "检验后的物料状态是否已进行标识？", 0, 1, 2],
+      ["全过程品质控制", "不合格品的管控是否符合规定要求？", 0, 2, 4],
+      ["全过程品质控制", "是否有编制过程品质控制等品质文件？", 0, 1, 2],
+      ["全过程品质控制", "是否有首件样品和确认报告？", 0, 2, 4],
+      ["全过程品质控制", "IPQC 是否按规定时间进行巡检？查巡检记录。", 0, 1, 2],
+      ["全过程品质控制", "车间 QC 是否按要求进行全检并做好 QC 记录？", 0, 1, 2],
+      ["全过程品质控制", "不良品是否已做好标识并及时隔离，比如放入红色不合格品框内？", 0, 2, 4],
+      ["全过程品质控制", "有无出厂检验相关作业流程、检验规范等文件？", 0, 2, 4],
+      ["全过程品质控制", "QA / OQC 是否按文件规定进行出货前的产品检验？", 0, 2, 4],
+      ["全过程品质控制", "检验前后的物料状态是否已进行标识？", 0, 1, 2],
+      ["全过程品质控制", "不合格品是否已做好标识并妥善处置？", 0, 2, 4],
+      ["全过程品质控制", "是否有客户投诉一览表？", 0, 0, 2],
+      ["全过程品质控制", "是否定期对客户投诉的处理结果进行评审？", 0, 1, 2],
+      ["全过程品质控制", "是否有对供应商进行分类 / 评级的系统？", 0, 0, 2],
+      ["全过程品质控制", "是否有对关键供应商进行审核和定期考核评价？", 0, 2, 4],
+      ["全过程品质控制", "是否积极主动地发出纠正预防措施报告，要求供应商改善？", 0, 1, 2],
+      ["全过程品质控制", "是否有独立的实验室？", 0, 1, 2],
+      ["全过程品质控制", "品质部主要检测仪器、设备、工装是否完备？", 0, 2, 4],
+      ["全过程品质控制", "是否已编制检测仪器、设备和工装清单？", 0, 1, 2],
+      ["全过程品质控制", "检测用仪器、设备、工装是否有定期维护保养、点检、校准？", 0, 2, 4],
+      ["全过程品质控制", "文件发放和回收是否按要求进行？查文件发放和回收记录。", 0, 1, 2],
+      ["全过程品质控制", "是否定期对文件进行评审、修订？", 0, 1, 2],
+      ["全过程品质控制", "各场所品质文件是否已盖受控章？", 0, 1, 2],
+      ["全过程品质控制", "质量记录是否按要求进行保存及处理？", 0, 1, 2],
+      ["全过程品质控制", "是否有做品质周报、月报？", 0, 2, 4],
+      ["全过程品质控制", "是否有应用到统计技术，如控制图、CPK？", 0, 1, 2],
+
+      ["采购和仓库管理", "有无订单评审管理办法，以确保交期和质量？", 0, 1, 2],
+      ["采购和仓库管理", "是否有物料计划及安全库存？", 0, 1, 2],
+      ["采购和仓库管理", "新引进供应商是否已进行了评审，包括现场审核？", 0, 2, 4],
+      ["采购和仓库管理", "有无《合格供应商名单》并定期修订？", 0, 1, 2],
+      ["采购和仓库管理", "是否有对合格供应商进行月度考核评价的系统？", 0, 1, 2],
+      ["采购和仓库管理", "原材料进货渠道有无固定长期合作的重点供应商？", 0, 1, 2],
+      ["采购和仓库管理", "是否已和供应商签订采购合同？", 0, 1, 2],
+      ["采购和仓库管理", "是否有进行区域划分和标识？", 0, 1, 2],
+      ["采购和仓库管理", "是否有进行温湿度控制和记录？", 0, 1, 2],
+      ["采购和仓库管理", "物料和产品摆放、标识是否符合规定要求？", 0, 2, 4],
+      ["采购和仓库管理", "不合格物料是否已做好标识并摆放在指定区域？", 0, 2, 4],
+      ["采购和仓库管理", "是否已做出限高标示？", 0, 1, 2],
+      ["采购和仓库管理", "物料发放是否遵循先进先出？", 0, 2, 4],
+      ["采购和仓库管理", "是否有独立的化学品仓库？", 0, 0, 2],
+      ["采购和仓库管理", "是否有化学品清单和 MSDS 表？", 0, 1, 2],
+
+      ["生产过程控制", "主要生产设备是否齐全、完好？", 0, 2, 4],
+      ["生产过程控制", "生产设备、工装等是否有做状态标识？", 0, 1, 2],
+      ["生产过程控制", "是否有维护保养？查维护保养记录表。", 0, 1, 2],
+      ["生产过程控制", "是否对作业环境进行控制、记录？", 0, 1, 2],
+      ["生产过程控制", "各作业岗位是否有作业指导书？", 0, 2, 4],
+      ["生产过程控制", "员工是否按文件要求进行作业？", 0, 2, 4],
+      ["生产过程控制", "员工是否有进行自检、互检？", 0, 1, 2],
+      ["生产过程控制", "车间是否有进行区域划分和标识？", 0, 1, 2],
+      ["生产过程控制", "物品摆放是否整齐有序？", 0, 1, 2],
+      ["生产过程控制", "物品上标识是否规范、齐全？", 0, 1, 2],
+      ["生产过程控制", "不合格品是否有标识并及时处理？", 0, 2, 4],
+      ["生产过程控制", "关键工序是否标识并设置质量控制点？", 0, 2, 4],
+      ["生产过程控制", "特殊工序是否有醒目标识？", 0, 0, 2],
+      ["生产过程控制", "是否有对防静电控制、烙铁点检、电批扭力等进行每日点检？", 0, 2, 4],
+      ["生产过程控制", "是否按规定使用危险化学品？", 0, 1, 2],
+      ["生产过程控制", "有无对危险品进行登记、标识、隔离保存，以避免误用、丢失或对员工造成伤害？", 0, 1, 2],
+
+      ["工程/技术", "是否有生产设备、工装夹具、模具等档案资料，包括设备清单、维修记录、保养计划等？", 0, 2, 4],
+      ["工程/技术", "各设备是否有 SOP，且操作人员接受过相关培训？", 0, 2, 4],
+      ["工程/技术", "产品工艺文件是否齐全？", 0, 2, 4],
+      ["工程/技术", "是否有生产作业工艺流程图？", 0, 1, 2],
+      ["工程/技术", "是否有工程变更处理流程？", 0, 2, 4],
+      ["工程/技术", "工程变更执行前，是否被相关人员审核和通过？", 0, 1, 2],
+      ["工程/技术", "设计开发能力能否满足客户需求？", 0, 2, 4],
+      ["工程/技术", "有无设计开发规划和进展一览表？", 0, 1, 2],
+      ["工程/技术", "设计开发各阶段评审和验证记录是否齐全？", 0, 2, 4],
+      ["工程/技术", "是否有做 DFMEA？", 0, 0, 2],
+      ["工程/技术", "是否编制产品规格书并经客户确认？", 0, 2, 4],
+
+      ["人员资质及培训", "是否有年度培训计划并有效执行？查看年度培训计划和培训记录。", 0, 2, 4],
+      ["人员资质及培训", "新员工进厂是否有进行培训、考核？", 0, 1, 2],
+      ["人员资质及培训", "员工上岗前是否进行培训、考核？", 0, 1, 2],
+      ["人员资质及培训", "对特殊工种 / 岗位是否有专门的培训？", 0, 1, 2],
+      ["人员资质及培训", "特殊工种 / 岗位人员是否佩戴上岗证？", 0, 1, 2],
+
+      ["其它", "业务部门是否有进行客户满意度调查？", 0, 1, 2],
+      ["其它", "客户订单是否有进行评审？", 0, 1, 2],
+      ["其它", "是否建立有环保要求管控体系和文件？", 0, 2, 4],
+      ["其它", "是否定期进行环保要求检测？", 0, 1, 2],
+      ["其它", "是否已在采购订单中注明环保控制要求？", 0, 2, 4],
+      ["其它", "有环保要求时，物料或产品是否有做环保标识？", 0, 1, 2],
+      ["其它", "是否购买有 RoHS 测试仪器？", 0, 0, 2],
+      ["其它", "是否建立消防安全管理规定？", 0, 0, 2],
+      ["其它", "是否每年至少一次进行消防演习？", 0, 0, 2],
+      ["其它", "消防设施是否完善？", 0, 2, 4]
+    ].map((item, index) => ({
+      id: index,
+      category: item[0],
+      content: item[1],
+      fail: item[2],
+      partial: item[3],
+      pass: item[4],
+      selected: index % 7 === 0 ? "partial" : index % 5 === 0 ? "fail" : "pass",
+      remark: ""
+    }));
+
+    const photoCategories = [
+      "公司环境及样品间",
+      "品质和体系管理",
+      "车间生产管理",
+      "采购和仓库管理",
+      "产品开发管理及客户",
+      "其他"
+    ];
+
+    const modal = document.getElementById("reportModal");
+    const tabs = Array.from(document.querySelectorAll(".report-tab"));
+    const panels = Array.from(document.querySelectorAll(".panel"));
+    const toast = document.getElementById("toast");
+    let activeCategory = "全部";
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function openModal() {
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function switchPanel(panelName) {
+      tabs.forEach(tab => tab.classList.toggle("active", tab.dataset.panel === panelName));
+      panels.forEach(panel => panel.classList.toggle("active", panel.id === `panel-${panelName}`));
+    }
+
+    function optionLabel(type) {
+      if (type === "fail") return "不符";
+      if (type === "partial") return "部分不符";
+      return "符合";
+    }
+
+    function optionValue(item, type) {
+      if (type === "fail") return item.fail;
+      if (type === "partial") return item.partial;
+      return item.pass;
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = categoryConfig.map(category => (
+        `<button class="category-tab ${category.name === activeCategory ? "active" : ""}" data-category="${category.name}">${category.name}</button>`
+      )).join("");
+    }
+
+    function renderCheckRows() {
+      const tbody = document.getElementById("checkRows");
+      const visibleItems = activeCategory === "全部"
+        ? checkItems
+        : checkItems.filter(item => item.category === activeCategory);
+
+      const categoryCounts = visibleItems.reduce((acc, item) => {
+        acc[item.category] = (acc[item.category] || 0) + 1;
+        return acc;
+      }, {});
+      const firstSeen = {};
+
+      tbody.innerHTML = visibleItems.map(item => {
+        const projectCell = !firstSeen[item.category]
+          ? `<td class="project-cell" rowspan="${categoryCounts[item.category]}">${item.category}</td>`
+          : "";
+        firstSeen[item.category] = true;
+        return `
+          <tr data-category="${item.category}">
+            ${projectCell}
+            <td class="content-cell">${item.content}</td>
+            <td>${item.fail}</td>
+            <td>${item.partial}</td>
+            <td>${item.pass}</td>
+            <td>
+              <select class="score-select" data-id="${item.id}">
+                <option value="fail" ${item.selected === "fail" ? "selected" : ""}>${optionLabel("fail")}</option>
+                <option value="partial" ${item.selected === "partial" ? "selected" : ""}>${optionLabel("partial")}</option>
+                <option value="pass" ${item.selected === "pass" ? "selected" : ""}>${optionLabel("pass")}</option>
+              </select>
+            </td>
+            <td><textarea class="remark-input" data-remark-id="${item.id}" placeholder="填写备注">${item.remark}</textarea></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function configuredFullScore(categoryName) {
+      return categoryConfig.find(category => category.name === categoryName)?.full || 0;
+    }
+
+    function calculateCategory(categoryName) {
+      const items = checkItems.filter(item => item.category === categoryName);
+      const visibleFull = items.reduce((sum, item) => sum + item.pass, 0);
+      const visibleActual = items.reduce((sum, item) => sum + optionValue(item, item.selected), 0);
+      const configuredFull = configuredFullScore(categoryName);
+      const normalizedActual = visibleFull ? (visibleActual / visibleFull) * configuredFull : 0;
+      return {
+        name: categoryName,
+        actual: Math.round(normalizedActual * 10) / 10,
+        full: configuredFull,
+        rate: configuredFull ? normalizedActual / configuredFull : 0
+      };
+    }
+
+    function judgeByScore(score) {
+      if (score >= 75) return { text: "合格", className: "" };
+      if (score >= 60) return { text: "合格但需改善", className: "warn" };
+      return { text: "不合格", className: "fail" };
+    }
+
+    function refreshScores() {
+      const categories = categoryConfig.filter(category => category.name !== "全部").map(category => calculateCategory(category.name));
+      const actualTotal = categories.reduce((sum, item) => sum + item.actual, 0);
+      const score = Math.round((actualTotal / 280) * 1000) / 10;
+      const judge = judgeByScore(score);
+
+      document.getElementById("toolbarScore").textContent = `${score}`;
+      document.getElementById("toolbarRate").textContent = `${score}%`;
+      document.getElementById("toolbarJudge").textContent = judge.text;
+      document.getElementById("finalScore").textContent = `${score}分（综合达成率*100）分`;
+
+      const judgeEl = document.getElementById("finalJudge");
+      judgeEl.textContent = judge.text;
+      judgeEl.className = `judgement ${judge.className}`;
+
+      const resultRows = document.getElementById("resultRows");
+      resultRows.innerHTML = categories.map((item, index) => `
+        <tr>
+          <td>${item.name}</td>
+          <td>${index === 0 ? `<strong>${item.actual}（系统根据填写情况自动计算）</strong>` : item.actual}</td>
+          <td>${item.full}</td>
+          <td>${Math.round(item.rate * 1000) / 10}%（实际评分/满分）</td>
+        </tr>
+      `).join("") + `
+        <tr>
+          <td>综合</td>
+          <td><strong>${Math.round(actualTotal * 10) / 10}</strong></td>
+          <td>280</td>
+          <td>${score}%</td>
+        </tr>
+      `;
+    }
+
+    function renderPhotoGrid() {
+      const grid = document.getElementById("photoGrid");
+      grid.innerHTML = photoCategories.map((name, index) => `
+        <article class="photo-card">
+          <div class="photo-card-head">
+            <span>${name}</span>
+            <button class="upload-btn" data-upload="${index}">选择图片</button>
+            <input class="hidden-file" id="photoInput-${index}" type="file" accept="image/*" multiple>
+          </div>
+          <div class="photo-body" id="photoBody-${index}">
+            <div class="photo-empty">暂无照片<br>可多选图片预览</div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function certPlaceholder(group) {
+      return group === "system" ? "请选择体系认证" : "请选择产品认证";
+    }
+
+    function updateCertSummary(group) {
+      const extra = document.querySelector(`[data-cert-options="${group}"]`);
+      const summary = document.querySelector(`[data-cert-summary="${group}"]`);
+      if (!extra || !summary) return;
+
+      const checkedLabels = Array.from(extra.querySelectorAll('input[type="checkbox"]:checked'))
+        .map(input => input.parentElement.textContent.trim());
+      const otherValue = extra.querySelector(".cert-other")?.value.trim();
+      const values = otherValue ? [...checkedLabels, otherValue] : checkedLabels;
+      summary.textContent = values.length ? values.join("、") : certPlaceholder(group);
+    }
+
+    function updateCertVisibility(group) {
+      const yes = document.querySelector(`input[name="${group}-cert"][value="yes"]`);
+      const extra = document.querySelector(`[data-cert-options="${group}"]`);
+      if (!yes || !extra) return;
+
+      extra.hidden = !yes.checked;
+      if (!yes.checked) {
+        extra.classList.remove("open");
+      }
+      updateCertSummary(group);
+    }
+
+    function closeCertMenus(except) {
+      document.querySelectorAll("[data-cert-options]").forEach(extra => {
+        if (extra !== except) {
+          extra.classList.remove("open");
+        }
+      });
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".js-open-report").forEach(button => {
+        button.addEventListener("click", openModal);
+      });
+      document.querySelectorAll(".js-close-report").forEach(button => {
+        button.addEventListener("click", closeModal);
+      });
+      modal.addEventListener("click", event => {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
+      });
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => switchPanel(tab.dataset.panel));
+      });
+      document.querySelectorAll('input[name="system-cert"], input[name="product-cert"]').forEach(input => {
+        input.addEventListener("change", () => {
+          updateCertVisibility(input.name.replace("-cert", ""));
+        });
+      });
+      document.querySelectorAll("[data-cert-trigger]").forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          const extra = document.querySelector(`[data-cert-options="${button.dataset.certTrigger}"]`);
+          if (!extra || extra.hidden) return;
+          const shouldOpen = !extra.classList.contains("open");
+          closeCertMenus(extra);
+          extra.classList.toggle("open", shouldOpen);
+        });
+      });
+      document.querySelectorAll("[data-cert-options]").forEach(extra => {
+        extra.addEventListener("click", event => event.stopPropagation());
+        extra.addEventListener("change", () => updateCertSummary(extra.dataset.certOptions));
+        extra.addEventListener("input", () => updateCertSummary(extra.dataset.certOptions));
+      });
+      document.addEventListener("click", () => closeCertMenus());
+      document.getElementById("categoryTabs").addEventListener("click", event => {
+        const button = event.target.closest(".category-tab");
+        if (!button) return;
+        activeCategory = button.dataset.category;
+        renderCategoryTabs();
+        renderCheckRows();
+      });
+      document.getElementById("checkRows").addEventListener("change", event => {
+        if (event.target.matches(".score-select")) {
+          const item = checkItems.find(row => row.id === Number(event.target.dataset.id));
+          item.selected = event.target.value;
+          refreshScores();
+        }
+      });
+      document.getElementById("checkRows").addEventListener("input", event => {
+        if (event.target.matches(".remark-input")) {
+          const item = checkItems.find(row => row.id === Number(event.target.dataset.remarkId));
+          item.remark = event.target.value;
+        }
+      });
+      document.getElementById("photoGrid").addEventListener("click", event => {
+        const button = event.target.closest(".upload-btn");
+        if (!button) return;
+        document.getElementById(`photoInput-${button.dataset.upload}`).click();
+      });
+      document.getElementById("photoGrid").addEventListener("change", event => {
+        if (!event.target.matches(".hidden-file")) return;
+        const index = event.target.id.replace("photoInput-", "");
+        const body = document.getElementById(`photoBody-${index}`);
+        body.innerHTML = "";
+        Array.from(event.target.files).forEach(file => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const thumb = document.createElement("div");
+            thumb.className = "thumb";
+            thumb.innerHTML = `<img src="${reader.result}" alt="${file.name}">`;
+            body.appendChild(thumb);
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+      document.getElementById("saveDraft").addEventListener("click", () => {
+        document.getElementById("saveState").textContent = `草稿已保存：${new Date().toLocaleTimeString("zh-CN", { hour12: false })}`;
+        showToast("草稿已保存");
+      });
+      document.getElementById("submitReport").addEventListener("click", () => {
+        showToast("验厂报告已提交");
+        window.setTimeout(closeModal, 600);
+      });
+    }
+
+    renderCategoryTabs();
+    renderCheckRows();
+    renderPhotoGrid();
+    refreshScores();
+    bindEvents();
+    updateCertVisibility("system");
+    updateCertVisibility("product");
+  </script>
+</body>
+</html>

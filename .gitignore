@@ -1,0 +1,5 @@
+验厂报告线上化PRD.md
+output/
+tests/
+.playwright-cli/
+.DS_Store
